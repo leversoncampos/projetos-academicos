@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimentação de Estoque - Sistema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: #f7f8fa;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .bg-gradient-brand { background: linear-gradient(135deg, #02cce9 0%, #099ce0 100%); }
+        .logo-box { width: 48px; height: 48px; background: linear-gradient(135deg, #02cce9 0%, #099ce0 100%); border-radius: 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(2,204,233,.13); }
+        .btn-primary { background: linear-gradient(90deg, #02cce9 0%, #099ce0 100%); color: white; transition: all 0.2s; box-shadow: 0 4px 15px rgba(2, 204, 233, 0.15); }
+        .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 8px 25px rgba(2, 204, 233, 0.25); }
+        .btn-success { background: linear-gradient(90deg, #10b981 0%, #059669 100%); color: white; }
+        .btn-danger { background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%); color: white; }
+        .btn-warning { background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); color: white; }
+        .bg-sidebar { background-color: #FFFFFF; border-right: 1px solid #f1f5f9; }
+        .sidebar-link { color: #64748b; font-weight: 500; border-radius: 0.75rem; transition: all 0.2s; }
+        .sidebar-link:hover { background-color: #f0fdfa; color: #02cce9; }
+        .sidebar-link.active { background-color: #f0fdfa; color: #099ce0; font-weight: 600; }
+        .card-action { background: #fff; border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.02); border: 1px solid #f1f5f9; transition: all 0.2s; }
+        .card-action:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(0,0,0,0.05); }
+        .modal { transition: opacity 0.25s ease; }
+        body.modal-active { overflow-x: hidden; overflow-y: visible !important; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-600">
+
+<div id="mensagem-feedback" class="fixed top-5 right-5 z-50 shadow-xl rounded-xl px-5 py-3 text-white font-bold hidden"></div>
+
+<aside class="w-72 flex flex-col bg-sidebar hidden md:flex z-20 shadow-sm">
+    <div class="flex items-center h-24 px-8 border-b border-slate-50">
+        <div class="logo-box mr-3 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+        </div>
+        <div>
+            <h1 class="font-bold text-slate-800 text-lg leading-tight">Estoque<span class="text-[#02cce9]">Sys</span></h1>
+            <p class="text-xs text-slate-400 font-medium">Gestão Inteligente</p>
+        </div>
+    </div>
+
+    <div class="flex flex-col flex-1 overflow-y-auto py-6 px-4 space-y-2">
+        <div class="px-4 mb-2 text-xs font-bold text-slate-400 uppercase tracking-wider">Menu Principal</div>
+        <a href="pagina-inicial.html" class="sidebar-link flex items-center px-4 py-3 text-sm">
+            <svg class="sidebar-icon w-5 h-5 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Produtos & Estoque
+        </a>
+        <a href="movimentacao.html" class="sidebar-link active flex items-center px-4 py-3 text-sm">
+            <svg class="sidebar-icon w-5 h-5 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            Movimentações
+        </a>
+    </div>
+
+    <div class="p-4 border-t border-slate-50">
+        <a href="login.html" class="flex items-center px-4 py-3 text-sm font-medium text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors">
+            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sair do Sistema
+        </a>
+    </div>
+</aside>
+
+<div class="flex-1 flex flex-col overflow-hidden relative">
+    <header class="flex justify-between items-center py-5 px-8 bg-white/80 backdrop-blur-sm border-b border-slate-100 z-10">
+        <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Movimentação de Estoque</h2>
+        <div class="flex items-center gap-4">
+            <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-700" id="user-name">Usuário</p>
+                <p class="text-xs text-slate-400" id="user-email">email@exemplo.com</p>
+            </div>
+            <div class="h-10 w-10 rounded-full bg-gradient-brand flex items-center justify-center text-white font-bold shadow-md" id="user-initial">U</div>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 md:p-10">
+
+        <!-- Cards de Ação -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+            <!-- Card Entrada -->
+            <div class="card-action p-6 cursor-pointer" onclick="abrirModalEntrada()">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m0-16l-4 4m4-4l4 4"/></svg>
+                    </div>
+                    <span class="text-3xl font-bold text-green-600">+</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1">Entrada de Estoque</h3>
+                <p class="text-sm text-slate-500">Adicionar produtos ao inventário</p>
+            </div>
+
+            <!-- Card Saída -->
+            <div class="card-action p-6 cursor-pointer" onclick="abrirModalSaida()">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20v-16m0 16l-4-4m4 4l4-4"/></svg>
+                    </div>
+                    <span class="text-3xl font-bold text-red-600">-</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1">Saída de Estoque</h3>
+                <p class="text-sm text-slate-500">Remover produtos do inventário</p>
+            </div>
+
+            <!-- Card Ajuste -->
+            <div class="card-action p-6 cursor-pointer" onclick="abrirModalAjuste()">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    </div>
+                    <span class="text-3xl font-bold text-amber-600">≈</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1">Ajuste de Inventário</h3>
+                <p class="text-sm text-slate-500">Corrigir quantidade em estoque</p>
+            </div>
+
+        </div>
+
+        <!-- Instruções -->
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-6">
+            <div class="flex items-start gap-3">
+                <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                    <h4 class="font-bold text-blue-900 mb-2">Como usar as movimentações:</h4>
+                    <ul class="text-sm text-blue-800 space-y-1">
+                        <li>• <strong>Entrada:</strong> Use ao receber produtos de fornecedores</li>
+                        <li>• <strong>Saída:</strong> Use ao vender ou transferir produtos</li>
+                        <li>• <strong>Ajuste:</strong> Use para corrigir erros ou após inventário físico</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- MODAL ENTRADA -->
+<div id="modal-entrada" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+    <div class="modal-overlay absolute w-full h-full bg-slate-900/50 backdrop-blur-sm"></div>
+    <div class="modal-container bg-white w-11/12 md:max-w-lg mx-auto rounded-3xl shadow-2xl z-50 p-8">
+        <div class="text-center mb-6">
+            <div class="mx-auto w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m0-16l-4 4m4-4l4 4"/></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">Entrada de Estoque</h3>
+            <p class="text-sm text-slate-400">Adicionar produtos ao inventário</p>
+        </div>
+        <form id="form-entrada" class="space-y-4">
+            <!-- Campo para buscar produto por SKU -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Buscar Produto</label>
+                <div class="relative">
+                    <input
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                            id="entrada-busca-produto"
+                            type="text"
+                            placeholder="Digite SKU ou nome do produto"
+                            list="produtos-list-entrada"
+                    >
+                    <datalist id="produtos-list-entrada"></datalist>
+                </div>
+            </div>
+
+            <!-- Informação do produto selecionado -->
+            <div id="entrada-info-produto" class="hidden p-4 bg-green-50 rounded-lg">
+                <p class="text-sm font-medium text-green-900" id="entrada-produto-nome"></p>
+                <p class="text-xs text-green-600">Estoque atual: <span id="entrada-produto-estoque"></span></p>
+            </div>
+
+            <input type="hidden" id="entrada-sku">
+
+            <input
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                    id="entrada-quantidade"
+                    type="number"
+                    min="1"
+                    placeholder="Quantidade *"
+                    required
+            >
+
+            <textarea
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                    id="entrada-justificativa"
+                    rows="3"
+                    placeholder="Justificativa (Ex: Compra fornecedor X) *"
+                    required
+            ></textarea>
+
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="fecharModal('modal-entrada')" class="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold">Cancelar</button>
+                <button type="submit" class="btn-success flex-1 py-3 rounded-xl font-bold">Confirmar Entrada</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL SAÍDA -->
+<div id="modal-saida" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+    <div class="modal-overlay absolute w-full h-full bg-slate-900/50 backdrop-blur-sm"></div>
+    <div class="modal-container bg-white w-11/12 md:max-w-lg mx-auto rounded-3xl shadow-2xl z-50 p-8">
+        <div class="text-center mb-6">
+            <div class="mx-auto w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20v-16m0 16l-4-4m4 4l4-4"/></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">Saída de Estoque</h3>
+            <p class="text-sm text-slate-400">Remover produtos do inventário</p>
+        </div>
+        <form id="form-saida" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Buscar Produto</label>
+                <input
+                        class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                        id="saida-busca-produto"
+                        type="text"
+                        placeholder="Digite SKU ou nome do produto"
+                        list="produtos-list-saida"
+                >
+                <datalist id="produtos-list-saida"></datalist>
+            </div>
+
+            <div id="saida-info-produto" class="hidden p-4 bg-red-50 rounded-lg">
+                <p class="text-sm font-medium text-red-900" id="saida-produto-nome"></p>
+                <p class="text-xs text-red-600">Estoque atual: <span id="saida-produto-estoque"></span></p>
+            </div>
+
+            <input type="hidden" id="saida-sku">
+
+            <input
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                    id="saida-quantidade"
+                    type="number"
+                    min="1"
+                    placeholder="Quantidade *"
+                    required
+            >
+
+            <textarea
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                    id="saida-justificativa"
+                    rows="3"
+                    placeholder="Justificativa (Ex: Venda nota fiscal 123) *"
+                    required
+            ></textarea>
+
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="fecharModal('modal-saida')" class="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold">Cancelar</button>
+                <button type="submit" class="btn-danger flex-1 py-3 rounded-xl font-bold">Confirmar Saída</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL AJUSTE -->
+<div id="modal-ajuste" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+    <div class="modal-overlay absolute w-full h-full bg-slate-900/50 backdrop-blur-sm"></div>
+    <div class="modal-container bg-white w-11/12 md:max-w-lg mx-auto rounded-3xl shadow-2xl z-50 p-8">
+        <div class="text-center mb-6">
+            <div class="mx-auto w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">Ajuste de Inventário</h3>
+            <p class="text-sm text-slate-400">Corrigir quantidade em estoque</p>
+        </div>
+        <form id="form-ajuste" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Buscar Produto</label>
+                <input
+                        class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                        id="ajuste-busca-produto"
+                        type="text"
+                        placeholder="Digite SKU ou nome do produto"
+                        list="produtos-list-ajuste"
+                >
+                <datalist id="produtos-list-ajuste"></datalist>
+            </div>
+
+            <div id="ajuste-info-produto" class="hidden p-4 bg-amber-50 rounded-lg">
+                <p class="text-sm font-medium text-amber-900" id="ajuste-produto-nome"></p>
+                <p class="text-xs text-amber-600">Estoque atual: <span id="ajuste-produto-estoque"></span></p>
+            </div>
+
+            <input type="hidden" id="ajuste-sku">
+
+            <input
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    id="ajuste-nova-quantidade"
+                    type="number"
+                    min="0"
+                    placeholder="Nova Quantidade *"
+                    required
+            >
+
+            <textarea
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    id="ajuste-justificativa"
+                    rows="3"
+                    placeholder="Justificativa (Ex: Contagem física realizada) *"
+                    required
+            ></textarea>
+
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="fecharModal('modal-ajuste')" class="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold">Cancelar</button>
+                <button type="submit" class="btn-warning flex-1 py-3 rounded-xl font-bold">Confirmar Ajuste</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/movimentacao.js"></script>
+</body>
+</html>

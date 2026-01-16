@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Sistema de Estoque</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: #f7f8fa;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: #fff;
+            box-shadow: 0 20px 48px rgba(2,204,233,0.09);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #02cce9 0%, #099ce0 100%);
+            transition: box-shadow .2s;
+        }
+        .btn-primary:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 8px 28px rgba(2, 204, 233, .12);
+        }
+        .logo-box {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #02cce9 0%, #099ce0 100%);
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px auto;
+            box-shadow: 0 6px 20px rgba(2,204,233,.13);
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #02cce9;
+        }
+        .alert {
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+          from { opacity: 0; transform: translateY(-10px);}
+          to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="card rounded-3xl py-10 px-12 w-full max-w-2xl mx-4">
+    <!-- Logo -->
+    <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+    </div>
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Cadastrar Nova Conta</h2>
+    <p class="text-center text-gray-500 mb-8">Preencha os campos para criar seu acesso</p>
+
+    <!-- Alert -->
+    <div id="alert" class="alert mb-4 p-4 rounded-lg"></div>
+
+    <!-- Cadastro Form -->
+    <form id="cadastroForm" class="grid md:grid-cols-2 gap-7">
+        <div class="input-group col-span-2 md:col-span-1">
+            <svg class="input-icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    placeholder="Nome completo"
+                    class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg transition-all focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200"
+                    required
+            />
+        </div>
+
+        <div class="input-group col-span-2 md:col-span-1">
+            <svg class="input-icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <input
+                    type="email"
+                    id="login"
+                    name="login"
+                    placeholder="Email"
+                    class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg transition-all focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200"
+                    required
+            />
+        </div>
+
+        <div class="input-group col-span-2 md:col-span-1">
+            <svg class="input-icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    placeholder="Senha"
+                    class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg transition-all focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200"
+                    required
+            />
+        </div>
+
+        <div class="input-group col-span-2 md:col-span-1">
+            <svg class="input-icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <input
+                    type="password"
+                    id="confirmarSenha"
+                    name="confirmarSenha"
+                    placeholder="Confirme a senha"
+                    class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg transition-all focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200"
+                    required
+            />
+        </div>
+
+        <div class="input-group col-span-2">
+            <svg class="input-icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <select
+                    id="perfil"
+                    name="perfil"
+                    class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg transition-all focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 bg-white"
+                    required
+            >
+                <option value="">Selecione um perfil</option>
+                <option value="ADMINISTRADOR">Administrador</option>
+                <option value="GESTOR_ESTOQUE">Gestor de Estoque</option>
+            </select>
+        </div>
+
+        <button
+                type="submit"
+                class="btn-primary col-span-2 w-full py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2"
+        >
+            Cadastrar
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+        </button>
+    </form>
+
+    <div class="mt-6 text-center text-gray-600">
+        Já possui conta?
+        <a href="login.html" class="text-cyan-600 hover:text-cyan-700 font-semibold">Faça login</a>
+    </div>
+</div>
+<script src="js/cadastro.js"></script>
+</body>
+</html>

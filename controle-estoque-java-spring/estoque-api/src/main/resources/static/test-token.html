@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Token - Debug</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+<div class="max-w-4xl mx-auto bg-white rounded-lg shadow p-8">
+    <h1 class="text-2xl font-bold mb-4">🔍 Debug de Autenticação</h1>
+
+    <div class="space-y-4">
+        <div class="border p-4 rounded">
+            <h2 class="font-bold mb-2">Token no LocalStorage:</h2>
+            <pre id="token-display" class="bg-gray-100 p-2 rounded text-xs overflow-auto"></pre>
+        </div>
+
+        <div class="border p-4 rounded">
+            <h2 class="font-bold mb-2">Dados do Usuário:</h2>
+            <pre id="user-display" class="bg-gray-100 p-2 rounded text-xs"></pre>
+        </div>
+
+        <div class="border p-4 rounded">
+            <h2 class="font-bold mb-2">Testar Requisição:</h2>
+            <button id="test-produtos" class="bg-blue-500 text-white px-4 py-2 rounded mr-2">Test GET /api/produtos</button>
+            <button id="test-categorias" class="bg-green-500 text-white px-4 py-2 rounded">Test GET /api/categorias</button>
+            <div id="test-result" class="mt-4 p-4 bg-gray-100 rounded"></div>
+        </div>
+
+        <div class="border p-4 rounded">
+            <h2 class="font-bold mb-2">Ações:</h2>
+            <button id="clear-storage" class="bg-red-500 text-white px-4 py-2 rounded mr-2">Limpar LocalStorage</button>
+            <button id="go-login" class="bg-cyan-500 text-white px-4 py-2 rounded">Ir para Login</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Mostrar token
+        const token = localStorage.getItem('estoque_token');
+        document.getElementById('token-display').textContent = token || 'Nenhum token encontrado';
+
+        // Mostrar usuário
+        const user = localStorage.getItem('estoque_user');
+        document.getElementById('user-display').textContent = user || 'Nenhum usuário encontrado';
+
+        // Test produtos
+        document.getElementById('test-produtos').addEventListener('click', async () => {
+            const result = document.getElementById('test-result');
+            result.textContent = 'Carregando...';
+
+            try {
+                const response = await auth.fetchAuth('/api/produtos');
+                const data = await response.json();
+                result.textContent = `✅ Sucesso! ${data.length} produtos encontrados\n\n` + JSON.stringify(data, null, 2);
+                result.className = 'mt-4 p-4 bg-green-100 rounded text-xs overflow-auto';
+            } catch (error) {
+                result.textContent = `❌ Erro: ${error.message}`;
+                result.className = 'mt-4 p-4 bg-red-100 rounded';
+            }
+        });
+
+        // Test categorias
+        document.getElementById('test-categorias').addEventListener('click', async () => {
+            const result = document.getElementById('test-result');
+            result.textContent = 'Carregando...';
+
+            try {
+                const response = await auth.fetchAuth('/api/categorias');
+                const data = await response.json();
+                result.textContent = `✅ Sucesso! ${data.length} categorias encontradas\n\n` + JSON.stringify(data, null, 2);
+                result.className = 'mt-4 p-4 bg-green-100 rounded text-xs overflow-auto';
+            } catch (error) {
+                result.textContent = `❌ Erro: ${error.message}`;
+                result.className = 'mt-4 p-4 bg-red-100 rounded';
+            }
+        });
+
+        // Limpar storage
+        document.getElementById('clear-storage').addEventListener('click', () => {
+            localStorage.clear();
+            alert('LocalStorage limpo!');
+            location.reload();
+        });
+
+        // Ir para login
+        document.getElementById('go-login').addEventListener('click', () => {
+            window.location.href = '/login.html';
+        });
+    });
+</script>
+</body>
+</html>
